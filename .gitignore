@@ -3,3 +3,10 @@
 *.pem
 *.test
 coverage.out
+
+# CrimsonX fork: local build/test artifacts and live-run files
+*.exe
+*.log
+/live*.json
+/live*-pid.txt
+/localip.log
