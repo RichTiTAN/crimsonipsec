@@ -50,7 +50,8 @@ type tunnelConfig struct {
 	Tag      string `json:"tag"`
 	Listen   string `json:"listen"` // 127.0.0.1:PORT (0 = pick one, reported in status)
 	Server   string `json:"server"` // host[:port], port defaults to 500
-	Bind     string `json:"bind"`   // optional local source IP for the outer UDP socket
+	Bind     string `json:"bind"`     // optional local source IP for the outer UDP socket
+	Upstream string `json:"upstream"` // optional socks5:// proxy for the outer UDP socket
 	Auth     auth   `json:"auth"`
 	DNS      string `json:"dns"`      // optional in-tunnel resolver override
 	MTU      uint32 `json:"mtu"`      // inner MTU hint (library clamps)
@@ -83,6 +84,7 @@ type tunnelSpec struct {
 	Listen    string
 	Server    string
 	Bind      string
+	Upstream  string
 	RemoteID  string
 	LocalID   string
 	CAFile    string
@@ -185,6 +187,13 @@ func (t *tunnelConfig) applyDefaults(index int) error {
 		}
 		t.Bind = addr.String()
 	}
+	if strings.TrimSpace(t.Upstream) != "" {
+		normalized, err := normalizeUpstream(t.Upstream)
+		if err != nil {
+			return fmt.Errorf("upstream: %w", err)
+		}
+		t.Upstream = normalized
+	}
 
 	mode := strings.ToLower(strings.TrimSpace(t.Auth.Mode))
 	switch mode {
@@ -274,6 +283,7 @@ func (t tunnelConfig) spec() (tunnelSpec, error) {
 		Listen:    t.Listen,
 		Server:    t.Server,
 		Bind:      t.Bind,
+		Upstream:  t.Upstream,
 		RemoteID:  t.RemoteID,
 		LocalID:   t.LocalID,
 		CAFile:    t.CAFile,

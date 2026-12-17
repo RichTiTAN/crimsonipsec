@@ -333,6 +333,20 @@ func buildTunnelConfig(spec tunnelSpec, log *slog.Logger) (ipsec.Config, error) 
 		return cfg, err
 	}
 	cfg.RootCAs = pool
+	if spec.Upstream != "" {
+		dialer, err := newUpstreamDialer(spec.Upstream)
+		if err != nil {
+			return cfg, err
+		}
+		if dialer != nil {
+			cfg.Transport = dialer
+		}
+		if spec.Bind != "" {
+			log.Warn("bind is ignored when upstream is set; the upstream owns the outer socket",
+				"bind", spec.Bind, "upstream", spec.Upstream)
+		}
+		return cfg, nil
+	}
 	dialer, err := newBindDialer(spec.Bind)
 	if err != nil {
 		return cfg, err

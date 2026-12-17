@@ -10,3 +10,4 @@ coverage.out
 /live*.json
 /live*-pid.txt
 /localip.log
+/bind-status.json
